@@ -572,11 +572,12 @@ Get the currently registered webhook URL.
 **Returns:** Webhook URL and configuration
 
 #### register_webhook
-Register a webhook URL for incoming message notifications.
+Register a webhook URL to receive WhatsApp events.
 
 **Input:**
 - `url` (string, required): Webhook URL to register
 - `hmac_secret` (string, optional): HMAC secret for webhook signature verification
+- `events` (string array, optional): limit delivery to these event types. Empty means all events except `message.from_me`, which is delivered only when listed (gateway 0.17.0+)
 
 **Returns:** Success status
 

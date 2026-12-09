@@ -222,7 +222,7 @@ func TestClient_SDKIntegration_RegisterWebhook(t *testing.T) {
 	}
 
 	// This will fail without a real gateway, but we can test the interface
-	err = client.RegisterWebhook(context.Background(), "https://example.com/webhook", "secret")
+	err = client.RegisterWebhook(context.Background(), "https://example.com/webhook", "secret", nil)
 	if err != nil {
 		// Expected to fail without real gateway
 		t.Logf("RegisterWebhook failed as expected without real gateway: %v", err)

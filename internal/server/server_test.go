@@ -73,7 +73,7 @@ func (m *mockGatewayClient) GetWebhook(ctx context.Context) (*gateway.WebhookRes
 	return &gateway.WebhookResponse{URL: "https://example.com/webhook"}, nil
 }
 
-func (m *mockGatewayClient) RegisterWebhook(ctx context.Context, url, hmacSecret string) error {
+func (m *mockGatewayClient) RegisterWebhook(ctx context.Context, url, hmacSecret string, events []string) error {
 	return nil
 }
 

@@ -156,7 +156,7 @@ func NewStdioServer(cfg *config.Config, gatewayClient gateway.GatewayClient) (*M
 
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "register_webhook",
-		Description: "Register a webhook URL to receive WhatsApp messages",
+		Description: "Register a webhook URL to receive WhatsApp events. Optional events[] limits delivery to the listed event types; message.from_me (messages the owner sends from the phone) is delivered only when listed.",
 	}, createRegisterWebhookHandler(gatewayClient))
 
 	mcp.AddTool(server, &mcp.Tool{
