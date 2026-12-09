@@ -4,7 +4,7 @@ go 1.25.0
 
 require (
 	github.com/creasty/defaults v1.8.0
-	github.com/glennprays/whatsapp-gateway-sdk-go v0.8.2-0.20261209065958-807d967e10dc
+	github.com/glennprays/whatsapp-gateway-sdk-go v0.9.0
 	github.com/joho/godotenv v1.5.1
 	github.com/modelcontextprotocol/go-sdk v1.5.0
 	github.com/spf13/viper v1.21.0
