@@ -47,6 +47,9 @@ func GetWebhookDirect(client gateway.GatewayClient, input GetWebhookInput) (GetW
 type RegisterWebhookInput struct {
 	URL        string `json:"url"`
 	HMACSecret string `json:"hmac_secret"`
+	// Events limits delivery to the listed event types; empty means all
+	// events except opt-in ones (message.from_me must be listed).
+	Events []string `json:"events,omitempty"`
 }
 
 // RegisterWebhookResult represents the result of registering a webhook
@@ -73,7 +76,7 @@ func RegisterWebhookDirect(client gateway.GatewayClient, input RegisterWebhookIn
 	}
 
 	ctx := context.Background()
-	err = client.RegisterWebhook(ctx, input.URL, input.HMACSecret)
+	err = client.RegisterWebhook(ctx, input.URL, input.HMACSecret, input.Events)
 	if err != nil {
 		return RegisterWebhookResult{}, fmt.Errorf("register_webhook: %w", err)
 	}

@@ -58,7 +58,7 @@ type GatewayClient interface {
 
 	// Webhook operations
 	GetWebhook(ctx context.Context) (*WebhookResponse, error)
-	RegisterWebhook(ctx context.Context, url, hmacSecret string) error
+	RegisterWebhook(ctx context.Context, url, hmacSecret string, events []string) error
 	DeleteWebhook(ctx context.Context) error
 }
 
@@ -400,9 +400,13 @@ func (c *Client) GetWebhook(ctx context.Context) (*WebhookResponse, error) {
 	}, nil
 }
 
-// RegisterWebhook registers a webhook URL for incoming message notifications
-func (c *Client) RegisterWebhook(ctx context.Context, url, hmacSecret string) error {
-	err := c.client.RegisterWebhook(ctx, url, hmacSecret)
+// RegisterWebhook registers a webhook URL, optionally limited to events.
+func (c *Client) RegisterWebhook(ctx context.Context, url, hmacSecret string, events []string) error {
+	evs := make([]waga.WebhookEventType, len(events))
+	for i, e := range events {
+		evs[i] = waga.WebhookEventType(e)
+	}
+	err := c.client.RegisterWebhookSubscription(ctx, url, hmacSecret, evs...)
 	if err != nil {
 		return fmt.Errorf("failed to register webhook: %w", err)
 	}

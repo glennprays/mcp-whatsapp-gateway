@@ -39,7 +39,7 @@ type MockGatewayClient struct {
 	CheckContactFunc        func(ctx context.Context, msisdn string) (*gateway.ContactCheckResponse, error)
 	HealthFunc              func(ctx context.Context) (*gateway.HealthResponse, error)
 	GetWebhookFunc          func(ctx context.Context) (*gateway.WebhookResponse, error)
-	RegisterWebhookFunc     func(ctx context.Context, url, hmacSecret string) error
+	RegisterWebhookFunc     func(ctx context.Context, url, hmacSecret string, events []string) error
 	DeleteWebhookFunc       func(ctx context.Context) error
 
 	// CapturedSendOpts records the SendOptions passed to the most recent send,
@@ -164,9 +164,9 @@ func (m *MockGatewayClient) GetWebhook(ctx context.Context) (*gateway.WebhookRes
 	return &gateway.WebhookResponse{URL: "https://example.com/webhook"}, nil
 }
 
-func (m *MockGatewayClient) RegisterWebhook(ctx context.Context, url, hmacSecret string) error {
+func (m *MockGatewayClient) RegisterWebhook(ctx context.Context, url, hmacSecret string, events []string) error {
 	if m.RegisterWebhookFunc != nil {
-		return m.RegisterWebhookFunc(ctx, url, hmacSecret)
+		return m.RegisterWebhookFunc(ctx, url, hmacSecret, events)
 	}
 	return nil
 }
@@ -1413,5 +1413,23 @@ func TestSendTyping_InvalidState(t *testing.T) {
 func TestSendTyping_RequiresChat(t *testing.T) {
 	if _, err := SendTypingDirect(&MockGatewayClient{}, SendTypingInput{State: "composing"}); err == nil {
 		t.Error("expected error for empty chat")
+	}
+}
+
+func TestRegisterWebhook_PassesEvents(t *testing.T) {
+	var got []string
+	mockClient := &MockGatewayClient{RegisterWebhookFunc: func(ctx context.Context, url, hmacSecret string, events []string) error {
+		got = events
+		return nil
+	}}
+	_, err := RegisterWebhookDirect(mockClient, RegisterWebhookInput{
+		URL:    "https://example.com/webhook",
+		Events: []string{"message.incoming", "message.from_me"},
+	})
+	if err != nil {
+		t.Fatalf("RegisterWebhookDirect() failed: %v", err)
+	}
+	if len(got) != 2 || got[1] != "message.from_me" {
+		t.Fatalf("events = %v", got)
 	}
 }
